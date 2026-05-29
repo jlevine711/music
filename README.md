@@ -5,10 +5,10 @@ music **royalty / catalog–acquisition** venture. Built from the "Music" tab an
 capital-layer contacts in the reach-out workbook, plus live signals pulled from
 Gmail / Granola / Calendar.
 
-## Quick start
+## Quick start (local)
 
-Open **`index.html`** in any browser. That's it — no server, no internet, no
-install. It contains four views:
+Open **`public/index.html`** in any browser. No server, no internet, no install.
+Four views:
 
 | View | What it shows |
 |------|----------------|
@@ -17,31 +17,43 @@ install. It contains four views:
 | **Pipeline** | Kanban board by stage (Target → Contacted → Met → Engaged → Committed), filterable by group/segment. |
 | **Business Plan** | The 6-phase plan with per-milestone status, targets, linked contacts, and progress bars. |
 
+## Host it on the web
+
+The site is deployable to **Cloudflare Pages**, gated behind a password so the
+personal data stays private. See **[`DEPLOY.md`](DEPLOY.md)** — the short version:
+connect the repo to Cloudflare Pages with build output dir `public`, then set a
+`CRM_PASSWORD` secret. The gate **fails closed** (no password ⇒ no access).
+
 ## How it's wired
 
 ```
-index.html              ← the dashboard (generated; open this)
-build.py                ← reads the CSVs, regenerates index.html
+public/index.html         ← the dashboard (generated; open or deploy this)
+functions/_middleware.js  ← password gate (HTTP Basic Auth) for the hosted site
+build.py                  ← reads the CSVs, regenerates public/index.html
 data/
-  contacts.csv          ← EDITABLE source of truth for contacts
-  business_plan.csv     ← EDITABLE source of truth for the plan
-  source/…xlsx          ← original workbook (preserved for re-seeding)
-etl/extract.py          ← (re)seeds contacts.csv from the workbook
+  contacts.csv            ← EDITABLE source of truth for contacts
+  business_plan.csv       ← EDITABLE source of truth for the plan
+  source/…xlsx            ← original workbook (preserved for re-seeding; NOT web-served)
+etl/extract.py            ← (re)seeds contacts.csv from the workbook
 docs/
-  business-plan.md      ← narrative thesis & strategy (the "why")
-  sources.md            ← provenance, methodology, and the MCP signals captured
+  business-plan.md        ← narrative thesis & strategy (the "why")
+  sources.md              ← provenance, methodology, and the MCP signals captured
+wrangler.toml, package.json, DEPLOY.md  ← Cloudflare deployment
 ```
+
+Only `public/` is ever served on the web; `data/`, `etl/`, `docs/`, and the
+source workbook are not part of the deployed site.
 
 ## Updating it
 
 **Day-to-day (recommended):** edit `data/contacts.csv` or
-`data/business_plan.csv` in Excel / Google Sheets / a text editor, then:
+`data/business_plan.csv`, then:
 
 ```bash
-python3 build.py        # regenerates index.html
+python3 build.py        # regenerates public/index.html
 ```
 
-Refresh the browser.
+Refresh the browser (or push to trigger a Cloudflare redeploy).
 
 **Re-seed contacts from the original spreadsheet** (overwrites `contacts.csv`,
 re-applying the built-in classification + curated overrides):

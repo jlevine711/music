@@ -1,0 +1,14 @@
+{
+  "name": "music-venture-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained CRM + business-plan tracker for the music royalty / catalog-acquisition venture.",
+  "scripts": {
+    "build": "python3 build.py",
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name music-venture-crm"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}

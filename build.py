@@ -46,7 +46,9 @@ def main():
     payload = json.dumps({"contacts": contacts, "plan": plan, "signals": SIGNALS, "meta": meta},
                          ensure_ascii=False)
     html = TEMPLATE.replace("/*__DATA__*/null", payload)
-    out = os.path.join(ROOT, "index.html")
+    out_dir = os.path.join(ROOT, "public")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, "index.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"built {os.path.relpath(out, ROOT)}  ({len(contacts)} contacts, {len(plan)} milestones)")
